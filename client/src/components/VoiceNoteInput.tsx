@@ -127,13 +127,14 @@ export default function VoiceNoteInput({
   }
 
   return (
-    <div className="voice-input">
-      <div className="voice-input-toolbar">
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
         <select
           value={language}
           onChange={(e: ChangeEvent<HTMLSelectElement>) => onLanguageChange(e.target.value)}
           disabled={disabled}
           aria-label="Spoken language"
+          className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-700 disabled:opacity-50"
         >
           {languages.map((l) => (
             <option key={l.code} value={l.code}>
@@ -145,31 +146,39 @@ export default function VoiceNoteInput({
         {SpeechRecognitionImpl ? (
           <button
             type="button"
-            className={listening ? 'mic-btn listening' : 'mic-btn'}
             onClick={toggleListening}
             disabled={disabled}
+            className={
+              listening
+                ? 'animate-pulse rounded-full bg-red-500 px-5 py-2.5 font-semibold text-white disabled:opacity-50'
+                : 'rounded-full border-2 border-teal-600 px-5 py-2.5 font-semibold text-teal-700 disabled:opacity-50'
+            }
           >
             {listening ? '● Listening… tap to stop' : '🎤 Tap to speak'}
           </button>
         ) : (
-          <span className="muted">
+          <span className="text-sm text-slate-500">
             Built-in mic not supported in this browser — use Wispr Flow or your device's dictation
             directly in the box below.
           </span>
         )}
       </div>
 
-      {micError && <p className="error">{micError}</p>}
+      {micError && (
+        <p className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {micError}
+        </p>
+      )}
 
       <textarea
-        className="transcript-box"
         value={value}
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
         placeholder="Tap the mic and speak, or click here and dictate with Wispr Flow / your device's voice typing…"
         rows={5}
         disabled={disabled}
+        className="w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-800 placeholder:text-slate-400 disabled:opacity-50"
       />
-      <p className="hint">
+      <p className="mt-2 text-sm text-slate-500">
         This box works with Wispr Flow, OS-level dictation, or any voice-typing tool too — click
         into it and speak with whatever you already use.
       </p>

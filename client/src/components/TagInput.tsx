@@ -34,13 +34,21 @@ export default function TagInput({ label, values, onChange, placeholder }: TagIn
   }
 
   return (
-    <label className="field">
+    <label className="mb-4 block text-sm font-medium text-slate-600">
       {label}
-      <div className="tag-input">
+      <div className="mt-1 flex flex-wrap items-center gap-2 rounded-xl border border-slate-300 bg-white p-2">
         {values.map((v, i) => (
-          <span className="tag" key={`${v}-${i}`}>
+          <span
+            key={`${v}-${i}`}
+            className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 py-1 pl-3 pr-1 text-sm font-normal text-teal-800"
+          >
             {v}
-            <button type="button" onClick={() => removeTag(i)} aria-label={`Remove ${v}`}>
+            <button
+              type="button"
+              onClick={() => removeTag(i)}
+              aria-label={`Remove ${v}`}
+              className="rounded-full px-1.5 text-teal-500 hover:text-teal-700"
+            >
               ×
             </button>
           </span>
@@ -51,6 +59,7 @@ export default function TagInput({ label, values, onChange, placeholder }: TagIn
           onKeyDown={handleKeyDown}
           onBlur={addTag}
           placeholder={placeholder}
+          className="min-w-[8rem] flex-1 border-none bg-transparent p-1 text-base font-normal text-slate-800 placeholder:text-slate-400 focus:outline-none"
         />
       </div>
     </label>

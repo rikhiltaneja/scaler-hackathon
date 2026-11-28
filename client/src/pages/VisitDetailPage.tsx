@@ -3,6 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchVisit } from '../api/visits';
 import type { VisitRecord } from '../types';
 
+const LABEL = 'text-sm font-medium text-slate-600';
+const VALUE = 'mt-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-800';
+
 export default function VisitDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [visit, setVisit] = useState<VisitRecord | null>(null);
@@ -24,49 +27,60 @@ export default function VisitDetailPage() {
   }, [id]);
 
   return (
-    <section className="panel">
-      <Link to="/" className="link back-link">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <Link
+        to="/"
+        className="mb-4 inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-200"
+      >
         ← Back to visits
       </Link>
 
-      {loading && <p className="muted">Loading…</p>}
-      {!loading && error && <p className="error">{error}</p>}
+      {loading && <p className="text-sm text-slate-500">Loading…</p>}
+      {!loading && error && (
+        <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+      )}
 
       {!loading && !error && visit && (
         <>
-          <h2>{visit.patientName || 'Unnamed patient'}</h2>
-          <p className="muted">
+          <h2 className="text-xl font-bold text-slate-800">
+            {visit.patientName || 'Unnamed patient'}
+          </h2>
+          <p className="mb-4 text-sm text-slate-500">
             {visit.visitType || '—'} · {new Date(visit.createdAt).toLocaleString()}
           </p>
 
-          {visit.completenessTip && <p className="notice">💡 {visit.completenessTip}</p>}
+          {visit.completenessTip && (
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              💡 {visit.completenessTip}
+            </p>
+          )}
 
-          <div className="field-grid">
-            <div className="field">
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className={LABEL}>
               Weight (kg)
-              <div className="field-value">{visit.vitals.weightKg ?? '—'}</div>
+              <div className={VALUE}>{visit.vitals.weightKg ?? '—'}</div>
             </div>
-            <div className="field">
+            <div className={LABEL}>
               Temperature (°C)
-              <div className="field-value">{visit.vitals.temperatureC ?? '—'}</div>
+              <div className={VALUE}>{visit.vitals.temperatureC ?? '—'}</div>
             </div>
-            <div className="field">
+            <div className={LABEL}>
               Next follow-up
-              <div className="field-value">{visit.nextFollowUpDate ?? '—'}</div>
+              <div className={VALUE}>{visit.nextFollowUpDate ?? '—'}</div>
             </div>
-            <div className="field">
+            <div className={LABEL}>
               Language
-              <div className="field-value">{visit.language ?? '—'}</div>
+              <div className={VALUE}>{visit.language ?? '—'}</div>
             </div>
-            <div className="field">
+            <div className={LABEL}>
               Location
-              <div className="field-value">
+              <div className={VALUE}>
                 {visit.location ? (
                   <a
                     href={`https://www.google.com/maps?q=${visit.location.latitude},${visit.location.longitude}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="link"
+                    className="font-semibold text-teal-700 hover:underline"
                   >
                     {visit.location.latitude.toFixed(5)}, {visit.location.longitude.toFixed(5)}
                   </a>
@@ -77,37 +91,51 @@ export default function VisitDetailPage() {
             </div>
           </div>
 
-          <div className="field">
+          <div className={`mb-4 ${LABEL}`}>
             Symptoms
-            <div className="tag-input">
+            <div className="mt-1 flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
               {visit.symptoms.length ? (
-                visit.symptoms.map((s, i) => <span className="tag" key={i}>{s}</span>)
+                visit.symptoms.map((s, i) => (
+                  <span
+                    key={i}
+                    className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-sm text-teal-800"
+                  >
+                    {s}
+                  </span>
+                ))
               ) : (
-                <span className="muted">None recorded</span>
+                <span className="text-sm text-slate-500">None recorded</span>
               )}
             </div>
           </div>
 
-          <div className="field">
+          <div className={`mb-4 ${LABEL}`}>
             Medications given
-            <div className="tag-input">
+            <div className="mt-1 flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
               {visit.medicationsGiven.length ? (
-                visit.medicationsGiven.map((m, i) => <span className="tag" key={i}>{m}</span>)
+                visit.medicationsGiven.map((m, i) => (
+                  <span
+                    key={i}
+                    className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-sm text-teal-800"
+                  >
+                    {m}
+                  </span>
+                ))
               ) : (
-                <span className="muted">None recorded</span>
+                <span className="text-sm text-slate-500">None recorded</span>
               )}
             </div>
           </div>
 
-          <div className="field">
+          <div className={`mb-4 ${LABEL}`}>
             Notes
-            <div className="field-value field-value--block">{visit.notes || '—'}</div>
+            <div className={`${VALUE} whitespace-pre-wrap`}>{visit.notes || '—'}</div>
           </div>
 
           {visit.transcript && (
-            <div className="field">
+            <div className={LABEL}>
               Original transcript
-              <div className="field-value field-value--block">{visit.transcript}</div>
+              <div className={`${VALUE} whitespace-pre-wrap`}>{visit.transcript}</div>
             </div>
           )}
         </>

@@ -11,6 +11,10 @@ interface VisitFormProps {
   onEditAgain: () => void;
 }
 
+const LABEL = 'mb-4 block text-sm font-medium text-slate-600';
+const CONTROL =
+  'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-800';
+
 export default function VisitForm({
   data,
   onChange,
@@ -30,23 +34,25 @@ export default function VisitForm({
   }
 
   return (
-    <div className="visit-form">
-      <div className="field-grid">
-        <label className="field">
+    <div>
+      <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+        <label className={LABEL}>
           Patient name
           <input
             value={data.patientName}
             onChange={(e: ChangeEvent<HTMLInputElement>) => update('patientName', e.target.value)}
+            className={CONTROL}
           />
         </label>
 
-        <label className="field">
+        <label className={LABEL}>
           Visit type
           <select
             value={data.visitType}
             onChange={(e: ChangeEvent<HTMLSelectElement>) =>
               update('visitType', e.target.value as ExtractedVisit['visitType'])
             }
+            className={CONTROL}
           >
             <option value="">Select…</option>
             {VISIT_TYPES.map((t) => (
@@ -57,16 +63,17 @@ export default function VisitForm({
           </select>
         </label>
 
-        <label className="field">
+        <label className={LABEL}>
           Weight (kg)
           <input
             type="number"
             value={data.vitals.weightKg ?? ''}
             onChange={(e: ChangeEvent<HTMLInputElement>) => updateVital('weightKg', e.target.value)}
+            className={CONTROL}
           />
         </label>
 
-        <label className="field">
+        <label className={LABEL}>
           Temperature (°C)
           <input
             type="number"
@@ -74,10 +81,11 @@ export default function VisitForm({
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
               updateVital('temperatureC', e.target.value)
             }
+            className={CONTROL}
           />
         </label>
 
-        <label className="field">
+        <label className={LABEL}>
           Next follow-up
           <input
             type="date"
@@ -85,6 +93,7 @@ export default function VisitForm({
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
               update('nextFollowUpDate', e.target.value)
             }
+            className={CONTROL}
           />
         </label>
       </div>
@@ -102,20 +111,31 @@ export default function VisitForm({
         placeholder="Add medication, press Enter"
       />
 
-      <label className="field">
+      <label className={LABEL}>
         Notes
         <textarea
           rows={3}
           value={data.notes || ''}
           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => update('notes', e.target.value)}
+          className={`${CONTROL} resize-y`}
         />
       </label>
 
-      <div className="form-actions">
-        <button type="button" className="secondary-btn" onClick={onEditAgain} disabled={submitting}>
+      <div className="mt-2 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onEditAgain}
+          disabled={submitting}
+          className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        >
           Re-record
         </button>
-        <button type="button" className="primary-btn" onClick={onSubmit} disabled={submitting}>
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={submitting}
+          className="rounded-xl bg-teal-600 px-5 py-2.5 font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+        >
           {submitting ? 'Submitting…' : 'Confirm & submit'}
         </button>
       </div>
