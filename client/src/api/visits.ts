@@ -42,3 +42,11 @@ export function fetchVisits(): Promise<VisitRecord[]> {
 export function fetchVisit(id: string): Promise<VisitRecord> {
   return fetch(`${BASE}/${id}`).then((res) => handle(res));
 }
+
+export function updateVisit(id: string, extracted: VisitFields): Promise<VisitRecord> {
+  return fetch(`${BASE}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ extracted }),
+  }).then((res) => handle(res));
+}

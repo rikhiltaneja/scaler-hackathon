@@ -1,7 +1,13 @@
 import type { Request, Response, NextFunction } from 'express';
 import type { VisitFields } from 'shared';
 import { extractStructuredVisit } from '../services/llmExtraction.service.js';
-import { addVisit, getAllVisits, getVisitById, type VisitLocation } from '../data/visitsStore.js';
+import {
+  addVisit,
+  getAllVisits,
+  getVisitById,
+  updateVisit as updateVisitRecord,
+  type VisitLocation,
+} from '../data/visitsStore.js';
 
 // POST /api/visits/extract
 // Takes a raw speech transcript and returns a structured draft visit
@@ -52,6 +58,20 @@ export function listVisits(req: Request, res: Response) {
 // GET /api/visits/:id
 export function getVisit(req: Request, res: Response) {
   const visit = getVisitById(req.params.id as string);
+  if (!visit) return res.status(404).json({ error: 'Visit not found' });
+  res.json(visit);
+}
+
+// PUT /api/visits/:id
+// Edits an already-stored visit's clinical fields. Only those fields
+// are accepted — see updateVisit() in the store for what's protected.
+export function updateVisit(req: Request, res: Response) {
+  const { extracted } = req.body as { extracted?: VisitFields };
+  if (!extracted) {
+    return res.status(400).json({ error: 'extracted visit data is required' });
+  }
+
+  const visit = updateVisitRecord(req.params.id as string, extracted);
   if (!visit) return res.status(404).json({ error: 'Visit not found' });
   res.json(visit);
 }

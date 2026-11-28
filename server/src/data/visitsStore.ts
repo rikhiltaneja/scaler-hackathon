@@ -46,3 +46,25 @@ export function getAllVisits(): VisitRecord[] {
 export function getVisitById(id: string): VisitRecord | undefined {
   return visits.find((v) => v.id === id);
 }
+
+// Only the clinical fields are editable here, explicitly whitelisted —
+// id/createdAt/transcript/language/location/completenessTip stay as
+// they were, regardless of what else the request body might contain.
+export function updateVisit(id: string, fields: VisitFields): VisitRecord | undefined {
+  const index = visits.findIndex((v) => v.id === id);
+  if (index === -1) return undefined;
+
+  const existing = visits[index];
+  const updated: VisitRecord = {
+    ...existing,
+    patientName: fields.patientName,
+    visitType: fields.visitType,
+    vitals: { ...existing.vitals, ...fields.vitals },
+    symptoms: fields.symptoms,
+    medicationsGiven: fields.medicationsGiven,
+    nextFollowUpDate: fields.nextFollowUpDate,
+    notes: fields.notes,
+  };
+  visits[index] = updated;
+  return updated;
+}
