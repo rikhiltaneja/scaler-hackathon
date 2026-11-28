@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import VoiceNoteInput from '../components/VoiceNoteInput';
 import VisitForm from '../components/VisitForm';
 import VisitHistory from '../components/VisitHistory';
@@ -11,6 +11,19 @@ const LANGUAGES: Language[] = [
   { code: 'en-IN', label: 'English' },
   { code: 'hi-IN', label: 'हिन्दी (Hindi)' },
 ];
+
+// Small numbered-step heading, reused across this page's panels so the
+// flow reads as clear, ordered steps.
+function StepHeading({ step, children }: { step: number | ReactNode; children: ReactNode }) {
+  return (
+    <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-800">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-700">
+        {step}
+      </span>
+      {children}
+    </h2>
+  );
+}
 
 export default function HomePage() {
   const [transcript, setTranscript] = useState('');
@@ -64,8 +77,8 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="panel">
-        <h2>1. Speak the visit notes</h2>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <StepHeading step={1}>Speak the visit notes</StepHeading>
         <VoiceNoteInput
           value={transcript}
           onChange={setTranscript}
@@ -76,43 +89,60 @@ export default function HomePage() {
         />
         <button
           type="button"
-          className="primary-btn"
           onClick={handleFillForm}
           disabled={!transcript.trim() || status === 'extracting' || status === 'submitting'}
+          className="mt-4 rounded-xl bg-teal-600 px-5 py-3 font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
         >
           {status === 'extracting' ? 'Filling form…' : 'Fill form from speech'}
         </button>
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
       </section>
 
       {status === 'extracting' && (
         <Modal>
-          <div className="modal-spinner" aria-hidden="true" />
-          <p>Generating visit from your recording…</p>
+          <div
+            className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-teal-100 border-t-teal-600"
+            aria-hidden="true"
+          />
+          <p className="text-slate-700">Generating visit from your recording…</p>
         </Modal>
       )}
 
       {generateError && (
         <Modal onClose={() => setGenerateError('')}>
-          <h3>Couldn't generate the visit</h3>
-          <p className="error">{generateError}</p>
-          <button type="button" className="primary-btn" onClick={() => setGenerateError('')}>
+          <h3 className="mb-2 text-lg font-semibold text-slate-800">Couldn't generate the visit</h3>
+          <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {generateError}
+          </p>
+          <button
+            type="button"
+            onClick={() => setGenerateError('')}
+            className="rounded-xl bg-teal-600 px-5 py-2.5 font-semibold text-white hover:bg-teal-700"
+          >
             Close
           </button>
         </Modal>
       )}
 
       {extracted && (
-        <section className="panel">
-          <h2>2. Review &amp; confirm</h2>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <StepHeading step={2}>Review &amp; confirm</StepHeading>
           {mockMode && (
-            <p className="notice">
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               LLM extraction isn't configured yet (no <code>GEMINI_API_KEY</code>) — showing
               sample data, with your transcript in Notes. Add a key in{' '}
               <code>server/.env</code> to enable real auto-fill.
             </p>
           )}
-          {extracted.completenessTip && <p className="notice">💡 {extracted.completenessTip}</p>}
+          {extracted.completenessTip && (
+            <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              💡 {extracted.completenessTip}
+            </p>
+          )}
           <VisitForm
             data={extracted}
             onChange={setExtracted}
@@ -123,8 +153,8 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="panel">
-        <h2>Recent visits</h2>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <StepHeading step="📋">Recent visits</StepHeading>
         <VisitHistory refreshKey={historyVersion} />
       </section>
     </>
