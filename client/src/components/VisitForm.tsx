@@ -9,6 +9,11 @@ interface VisitFormProps {
   submitting: boolean;
   onSubmit: () => void;
   onEditAgain: () => void;
+  // Lets this form serve both the "review a new extraction" flow and
+  // the "edit an already-stored visit" flow without duplicating markup.
+  editAgainLabel?: string;
+  submitLabel?: string;
+  submittingLabel?: string;
 }
 
 const LABEL = 'mb-4 block text-sm font-medium text-slate-600';
@@ -21,6 +26,9 @@ export default function VisitForm({
   submitting,
   onSubmit,
   onEditAgain,
+  editAgainLabel = 'Re-record',
+  submitLabel = 'Confirm & submit',
+  submittingLabel = 'Submitting…',
 }: VisitFormProps) {
   function update<K extends keyof ExtractedVisit>(field: K, val: ExtractedVisit[K]) {
     onChange({ ...data, [field]: val });
@@ -128,7 +136,7 @@ export default function VisitForm({
           disabled={submitting}
           className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         >
-          Re-record
+          {editAgainLabel}
         </button>
         <button
           type="button"
@@ -136,7 +144,7 @@ export default function VisitForm({
           disabled={submitting}
           className="rounded-xl bg-teal-600 px-5 py-2.5 font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
         >
-          {submitting ? 'Submitting…' : 'Confirm & submit'}
+          {submitting ? submittingLabel : submitLabel}
         </button>
       </div>
     </div>

@@ -1,16 +1,37 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchVisit } from '../api/visits';
-import type { VisitRecord } from '../types';
+import { fetchVisit, updateVisit } from '../api/visits';
+import VisitForm from '../components/VisitForm';
+import type { ExtractedVisit, VisitRecord } from '../types';
 
 const LABEL = 'text-sm font-medium text-slate-600';
 const VALUE = 'mt-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-800';
+
+// The subset of a stored visit that's actually editable — the clinical
+// fields VisitForm already knows how to render, nothing else (location,
+// transcript, language, completenessTip stay as they were).
+function toEditable(visit: VisitRecord): ExtractedVisit {
+  return {
+    patientName: visit.patientName,
+    visitType: visit.visitType,
+    vitals: visit.vitals,
+    symptoms: visit.symptoms,
+    medicationsGiven: visit.medicationsGiven,
+    nextFollowUpDate: visit.nextFollowUpDate,
+    notes: visit.notes,
+  };
+}
 
 export default function VisitDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [visit, setVisit] = useState<VisitRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [editing, setEditing] = useState(false);
+  const [editData, setEditData] = useState<ExtractedVisit | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -26,6 +47,35 @@ export default function VisitDetailPage() {
     };
   }, [id]);
 
+  function handleStartEdit() {
+    if (!visit) return;
+    setEditData(toEditable(visit));
+    setSaveError('');
+    setEditing(true);
+  }
+
+  function handleCancelEdit() {
+    setEditing(false);
+    setEditData(null);
+    setSaveError('');
+  }
+
+  async function handleSave() {
+    if (!id || !editData) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const updated = await updateVisit(id, editData);
+      setVisit(updated);
+      setEditing(false);
+      setEditData(null);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <Link
@@ -40,11 +90,20 @@ export default function VisitDetailPage() {
         <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
       )}
 
-      {!loading && !error && visit && (
+      {!loading && !error && visit && !editing && (
         <>
-          <h2 className="text-xl font-bold text-slate-800">
-            {visit.patientName || 'Unnamed patient'}
-          </h2>
+          <div className="mb-1 flex flex-wrap items-start justify-between gap-2">
+            <h2 className="text-xl font-bold text-slate-800">
+              {visit.patientName || 'Unnamed patient'}
+            </h2>
+            <button
+              type="button"
+              onClick={handleStartEdit}
+              className="rounded-full border border-teal-300 px-3 py-1.5 text-sm font-semibold text-teal-700 hover:bg-teal-50"
+            >
+              ✏️ Edit
+            </button>
+          </div>
           <p className="mb-4 text-sm text-slate-500">
             {visit.visitType || '—'} · {new Date(visit.createdAt).toLocaleString()}
           </p>
@@ -138,6 +197,27 @@ export default function VisitDetailPage() {
               <div className={`${VALUE} whitespace-pre-wrap`}>{visit.transcript}</div>
             </div>
           )}
+        </>
+      )}
+
+      {!loading && !error && visit && editing && editData && (
+        <>
+          <h2 className="mb-4 text-xl font-bold text-slate-800">Edit visit</h2>
+          {saveError && (
+            <p className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {saveError}
+            </p>
+          )}
+          <VisitForm
+            data={editData}
+            onChange={setEditData}
+            submitting={saving}
+            onSubmit={handleSave}
+            onEditAgain={handleCancelEdit}
+            editAgainLabel="Cancel"
+            submitLabel="Save changes"
+            submittingLabel="Saving…"
+          />
         </>
       )}
     </section>
