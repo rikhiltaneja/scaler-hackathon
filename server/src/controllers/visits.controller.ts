@@ -43,7 +43,7 @@ export async function createVisit(req: Request, res: Response, next: NextFunctio
       return res.status(400).json({ error: 'extracted visit data is required' });
     }
 
-    const visit = addVisit({ transcript, language, location, ...extracted });
+    const visit = await addVisit({ transcript, language, location, ...extracted });
     res.status(201).json(visit);
   } catch (err) {
     next(err);
@@ -51,27 +51,39 @@ export async function createVisit(req: Request, res: Response, next: NextFunctio
 }
 
 // GET /api/visits
-export function listVisits(req: Request, res: Response) {
-  res.json(getAllVisits());
+export async function listVisits(req: Request, res: Response, next: NextFunction) {
+  try {
+    res.json(await getAllVisits());
+  } catch (err) {
+    next(err);
+  }
 }
 
 // GET /api/visits/:id
-export function getVisit(req: Request, res: Response) {
-  const visit = getVisitById(req.params.id as string);
-  if (!visit) return res.status(404).json({ error: 'Visit not found' });
-  res.json(visit);
+export async function getVisit(req: Request, res: Response, next: NextFunction) {
+  try {
+    const visit = await getVisitById(req.params.id as string);
+    if (!visit) return res.status(404).json({ error: 'Visit not found' });
+    res.json(visit);
+  } catch (err) {
+    next(err);
+  }
 }
 
 // PUT /api/visits/:id
 // Edits an already-stored visit's clinical fields. Only those fields
 // are accepted — see updateVisit() in the store for what's protected.
-export function updateVisit(req: Request, res: Response) {
-  const { extracted } = req.body as { extracted?: VisitFields };
-  if (!extracted) {
-    return res.status(400).json({ error: 'extracted visit data is required' });
-  }
+export async function updateVisit(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { extracted } = req.body as { extracted?: VisitFields };
+    if (!extracted) {
+      return res.status(400).json({ error: 'extracted visit data is required' });
+    }
 
-  const visit = updateVisitRecord(req.params.id as string, extracted);
-  if (!visit) return res.status(404).json({ error: 'Visit not found' });
-  res.json(visit);
+    const visit = await updateVisitRecord(req.params.id as string, extracted);
+    if (!visit) return res.status(404).json({ error: 'Visit not found' });
+    res.json(visit);
+  } catch (err) {
+    next(err);
+  }
 }

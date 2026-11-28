@@ -1,70 +1,74 @@
-// In-memory store for phase 1. Swap for a real DB (SQLite/Postgres/Mongo)
-// once the core voice -> structured form flow is validated end-to-end.
+// Mongo-backed store (Mongoose). The exported function names/shapes
+// are unchanged from the earlier in-memory version, so controllers
+// elsewhere didn't need to change — only this module's internals did.
 
-import { randomUUID } from 'crypto';
 import type { VisitFields } from 'shared';
+import { VisitModel, type VisitDocument, type VisitHydratedDocument } from '../models/visit.model.js';
 
-// Where a visit was recorded. Deliberately not part of the shared Visit
-// model — it's record metadata, not clinical data, and is never sent to
-// the LLM (kept out of the extraction request entirely).
-export interface VisitLocation {
-  latitude: number;
-  longitude: number;
-}
+export type { VisitLocation } from '../models/visit.model.js';
 
-// What's actually persisted: the shared Visit fields, plus the
-// server-assigned id/createdAt, the raw transcript/language it came
-// from (kept for audit/traceability), where it was recorded, and the
-// model's own note on whether the transcript was detailed enough.
-export interface VisitRecord extends VisitFields {
+// What a persisted visit looks like once fetched back — same shape as
+// VisitDocument, but with a string id and an ISO createdAt instead of
+// Mongo's ObjectId/Date, matching what the client already expects.
+export interface VisitRecord extends Omit<VisitDocument, 'createdAt'> {
   id: string;
   createdAt: string;
-  transcript?: string;
-  language?: string;
-  location?: VisitLocation | null;
-  completenessTip?: string;
 }
 
-export type NewVisitRecord = Omit<VisitRecord, 'id' | 'createdAt'>;
+export type NewVisitRecord = Omit<VisitDocument, 'createdAt'>;
 
-const visits: VisitRecord[] = [];
-
-export function addVisit(visitData: NewVisitRecord): VisitRecord {
-  const visit: VisitRecord = {
-    id: randomUUID(),
-    createdAt: new Date().toISOString(),
-    ...visitData,
+function toVisitRecord(doc: VisitHydratedDocument): VisitRecord {
+  return {
+    id: doc._id.toString(),
+    createdAt: doc.createdAt.toISOString(),
+    patientName: doc.patientName,
+    visitType: doc.visitType,
+    vitals: doc.vitals,
+    symptoms: doc.symptoms,
+    medicationsGiven: doc.medicationsGiven,
+    nextFollowUpDate: doc.nextFollowUpDate,
+    notes: doc.notes,
+    transcript: doc.transcript,
+    language: doc.language,
+    location: doc.location,
+    completenessTip: doc.completenessTip,
   };
-  visits.unshift(visit);
-  return visit;
 }
 
-export function getAllVisits(): VisitRecord[] {
-  return visits;
+export async function addVisit(visitData: NewVisitRecord): Promise<VisitRecord> {
+  const doc = await VisitModel.create(visitData);
+  return toVisitRecord(doc);
 }
 
-export function getVisitById(id: string): VisitRecord | undefined {
-  return visits.find((v) => v.id === id);
+export async function getAllVisits(): Promise<VisitRecord[]> {
+  const docs = await VisitModel.find().sort({ createdAt: -1 });
+  return docs.map(toVisitRecord);
+}
+
+export async function getVisitById(id: string): Promise<VisitRecord | undefined> {
+  const doc = await VisitModel.findById(id).catch(() => null);
+  return doc ? toVisitRecord(doc) : undefined;
 }
 
 // Only the clinical fields are editable here, explicitly whitelisted —
-// id/createdAt/transcript/language/location/completenessTip stay as
-// they were, regardless of what else the request body might contain.
-export function updateVisit(id: string, fields: VisitFields): VisitRecord | undefined {
-  const index = visits.findIndex((v) => v.id === id);
-  if (index === -1) return undefined;
-
-  const existing = visits[index];
-  const updated: VisitRecord = {
-    ...existing,
-    patientName: fields.patientName,
-    visitType: fields.visitType,
-    vitals: { ...existing.vitals, ...fields.vitals },
-    symptoms: fields.symptoms,
-    medicationsGiven: fields.medicationsGiven,
-    nextFollowUpDate: fields.nextFollowUpDate,
-    notes: fields.notes,
-  };
-  visits[index] = updated;
-  return updated;
+// createdAt/transcript/language/location/completenessTip stay as they
+// were, regardless of what else the request body might contain.
+export async function updateVisit(
+  id: string,
+  fields: VisitFields,
+): Promise<VisitRecord | undefined> {
+  const doc = await VisitModel.findByIdAndUpdate(
+    id,
+    {
+      patientName: fields.patientName,
+      visitType: fields.visitType,
+      vitals: fields.vitals,
+      symptoms: fields.symptoms,
+      medicationsGiven: fields.medicationsGiven,
+      nextFollowUpDate: fields.nextFollowUpDate,
+      notes: fields.notes,
+    },
+    { new: true },
+  ).catch(() => null);
+  return doc ? toVisitRecord(doc) : undefined;
 }

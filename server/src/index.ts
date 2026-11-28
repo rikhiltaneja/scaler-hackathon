@@ -1,6 +1,7 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { connectDB } from './db/connect.js';
 import visitsRouter from './routes/visits.routes.js';
 
 dotenv.config();
@@ -27,6 +28,15 @@ app.use((err: Error & { status?: number }, req: Request, res: Response, next: Ne
   res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+// Without a DB connection nothing in this app can work, so the server
+// doesn't start listening until Mongo is actually reachable.
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to connect to MongoDB:', err.message);
+    process.exit(1);
+  });
