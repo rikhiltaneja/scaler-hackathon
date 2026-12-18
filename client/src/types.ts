@@ -29,3 +29,9 @@ export interface VisitRecord extends VisitFields {
 }
 
 export type AppStatus = 'idle' | 'extracting' | 'review' | 'submitting';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+}

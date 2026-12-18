@@ -3,7 +3,7 @@
 // schema has one source of truth instead of re-deriving field names,
 // types, and enum values independently here.
 
-import { Schema, model, type HydratedDocument } from 'mongoose';
+import { Schema, model, Types, type HydratedDocument } from 'mongoose';
 import { VISIT_TYPES, type VisitFields, type Vitals } from 'shared';
 
 // Where a visit was recorded. Deliberately not part of the shared
@@ -19,6 +19,9 @@ export interface VisitLocation {
 // traceability), where it was recorded, and the model's own note on
 // whether the transcript was detailed enough.
 export interface VisitDocument extends VisitFields {
+  // Who recorded this visit — every query must be scoped by this, so
+  // an ASHA worker can only ever see/edit her own visits.
+  ashaWorkerId: Types.ObjectId;
   createdAt: Date;
   transcript?: string;
   language?: string;
@@ -43,6 +46,8 @@ const locationSchema = new Schema<VisitLocation>(
 );
 
 const visitSchema = new Schema<VisitDocument>({
+  ashaWorkerId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+
   // Clinical fields — shape mirrors shared's VisitFields.
   patientName: { type: String, default: '' },
   visitType: { type: String, enum: [...VISIT_TYPES, ''], default: '' },
