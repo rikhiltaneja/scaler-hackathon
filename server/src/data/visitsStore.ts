@@ -49,8 +49,10 @@ export async function addVisit(visitData: NewVisitRecord): Promise<VisitRecord> 
   return toVisitRecord(doc);
 }
 
-export async function getAllVisits(ashaWorkerId: string): Promise<VisitRecord[]> {
-  const docs = await VisitModel.find({ ashaWorkerId }).sort({ createdAt: -1 });
+export async function getAllVisits(ashaWorkerId: string, limit?: number): Promise<VisitRecord[]> {
+  let query = VisitModel.find({ ashaWorkerId }).sort({ createdAt: -1 });
+  if (limit) query = query.limit(limit);
+  const docs = await query;
   return docs.map(toVisitRecord);
 }
 

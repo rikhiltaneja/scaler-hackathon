@@ -57,11 +57,13 @@ export async function createVisit(req: Request, res: Response, next: NextFunctio
   }
 }
 
-// GET /api/visits
+// GET /api/visits?limit=10
 // Only the authenticated worker's own visits — never all visits.
 export async function listVisits(req: Request, res: Response, next: NextFunction) {
   try {
-    res.json(await getAllVisits(req.userId as string));
+    const parsedLimit = Number(req.query.limit);
+    const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : undefined;
+    res.json(await getAllVisits(req.userId as string, limit));
   } catch (err) {
     next(err);
   }

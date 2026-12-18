@@ -1,11 +1,17 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import VoiceNoteInput from '../components/VoiceNoteInput';
 import VisitForm from '../components/VisitForm';
 import VisitHistory from '../components/VisitHistory';
 import Modal from '../components/Modal';
+import HomeVisitDoodle from '../components/doodles/HomeVisitDoodle';
+import StethoscopeDoodle from '../components/doodles/StethoscopeDoodle';
 import { extractVisit, submitVisit } from '../api/visits';
 import { getCurrentLocation } from '../utils/geolocation';
+import { useAuth } from '../context/AuthContext';
 import type { AppStatus, ExtractedVisit, Language } from '../types';
+
+const RECENT_VISITS_LIMIT = 10;
 
 const LANGUAGES: Language[] = [
   { code: 'en-IN', label: 'English' },
@@ -26,6 +32,7 @@ function StepHeading({ step, children }: { step: number | ReactNode; children: R
 }
 
 export default function HomePage() {
+  const { user } = useAuth();
   const [transcript, setTranscript] = useState('');
   const [language, setLanguage] = useState(LANGUAGES[0].code);
   const [extracted, setExtracted] = useState<ExtractedVisit | null>(null);
@@ -77,7 +84,16 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="relative overflow-hidden rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-5">
+        <HomeVisitDoodle className="pointer-events-none absolute -top-4 -right-4 h-28 w-28 text-teal-100" />
+        <h2 className="relative text-lg font-bold text-teal-900">
+          Welcome back{user ? `, ${user.name.split(' ')[0]}` : ''} 👋
+        </h2>
+        <p className="relative mt-1 text-sm text-teal-800">Ready to record today's home visits?</p>
+      </section>
+
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <StethoscopeDoodle className="pointer-events-none absolute top-3 right-3 h-14 w-14 text-teal-100" />
         <StepHeading step={1}>Speak the visit notes</StepHeading>
         <VoiceNoteInput
           value={transcript}
@@ -154,8 +170,16 @@ export default function HomePage() {
       )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <StepHeading step="📋">Recent visits</StepHeading>
-        <VisitHistory refreshKey={historyVersion} />
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <StepHeading step="📋">Last {RECENT_VISITS_LIMIT} visits</StepHeading>
+          <Link
+            to="/visits"
+            className="shrink-0 text-sm font-semibold text-teal-700 hover:underline"
+          >
+            View all →
+          </Link>
+        </div>
+        <VisitHistory refreshKey={historyVersion} limit={RECENT_VISITS_LIMIT} />
       </section>
     </>
   );
