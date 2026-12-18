@@ -2,6 +2,7 @@ import express, { type Request, type Response, type NextFunction } from 'express
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './db/connect.js';
+import authRouter from './routes/auth.routes.js';
 import visitsRouter from './routes/visits.routes.js';
 
 dotenv.config();
@@ -16,6 +17,7 @@ app.get('/api/health', (req: Request, res: Response) => {
   res.json({ status: 'ok', service: 'asha-voice-intake-server' });
 });
 
+app.use('/api/auth', authRouter);
 app.use('/api/visits', visitsRouter);
 
 app.use((req: Request, res: Response) => {
