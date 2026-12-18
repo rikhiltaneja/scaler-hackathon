@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import AuthShell from '../components/AuthShell';
 
 const FIELD_LABEL = 'text-sm font-medium text-slate-600';
 const FIELD_CONTROL =
@@ -30,7 +31,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <AuthShell>
       <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1 className="mb-1 text-xl font-bold text-teal-900">🩺 Sahayika</h1>
         <p className="mb-6 text-sm text-slate-500">Create an account to start recording visits.</p>
@@ -92,6 +93,6 @@ export default function RegisterPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </AuthShell>
   );
 }

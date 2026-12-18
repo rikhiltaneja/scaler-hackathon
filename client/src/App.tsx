@@ -5,6 +5,7 @@ import Layout from './Layout';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import HomePage from './pages/HomePage';
+import AllVisitsPage from './pages/AllVisitsPage';
 import VisitDetailPage from './pages/VisitDetailPage';
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
+              <Route path="visits" element={<AllVisitsPage />} />
               <Route path="visits/:id" element={<VisitDetailPage />} />
             </Route>
           </Route>

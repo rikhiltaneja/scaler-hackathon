@@ -51,8 +51,9 @@ export function submitVisit(payload: {
   }).then((res) => handle(res));
 }
 
-export function fetchVisits(): Promise<VisitRecord[]> {
-  return fetch(BASE, { headers: authHeaders() }).then((res) => handle(res));
+export function fetchVisits(limit?: number): Promise<VisitRecord[]> {
+  const query = limit ? `?limit=${limit}` : '';
+  return fetch(`${BASE}${query}`, { headers: authHeaders() }).then((res) => handle(res));
 }
 
 export function fetchVisit(id: string): Promise<VisitRecord> {
